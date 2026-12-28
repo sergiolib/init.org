@@ -12,6 +12,12 @@ I don't know want this does. I ony know it silences warnings.
   ;; -*- lexical-binding: t; -*-
 #+end_src
 
+** Use package verbose mode
+Add :tangle init.el to the src block to enable debug on init.
+#+begin_src emacs-lisp
+  (setq use-package-verbose t)
+#+end_src
+
 ** Silence the warnings in thrid party packages
 #+begin_src emacs-lisp :tangle init.el
   (define-advice display-warning (:around (orig-fun type &rest args) silence-missing-lexical-binding)
