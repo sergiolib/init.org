@@ -605,20 +605,6 @@ Add :tangle init.el to the src block to enable debug on init.
       "pf" '(project-find-file :which-key "find file in project")
       "ps" '(sergio/consult-ripgrep :which-key "search in project")))
 
-  ;; (use-package auto-dark
-  ;;   :ensure t
-  ;;   :config
-  ;;   (setq auto-dark-themes '((ef-night) (ef-frost)))
-  ;;   (add-hook 'after-make-frame-functions #'my/server-auto-dark)
-  ;;   (auto-dark-mode 1))
-
-  ;; (defun my/server-auto-dark (frame)
-  ;;   (with-selected-frame frame
-  ;;     (when (display-graphic-p)
-  ;;       (auto-dark-mode 1)
-  ;;       ;; Remove hook so it only runs once
-  ;;       (remove-hook 'after-make-frame-functions #'my/server-auto-dark))))
-
   (use-package typescript-ts-mode
     :mode "\\.tsx\\'"
     :config
