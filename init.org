@@ -162,13 +162,14 @@ Add :tangle init.el to the src block to enable debug on init.
   ;; Install and configure embark
   (use-package embark
     :ensure t
+    :bind ("C-." . embark-act)
     :config
     (setq enable-recursive-minibuffers t)
-    (minibuffer-depth-indicate-mode 1)
-    (global-set-key (kbd "C-.") 'embark-act))
+    (minibuffer-depth-indicate-mode 1))
 
   ;; Install and configure embark consult
   (use-package embark-consult
+    :after embark
     :ensure t)
 
   ;; Install and configure denote
@@ -190,10 +191,6 @@ Add :tangle init.el to the src block to enable debug on init.
     :ensure t
     :bind
     ("C-c g" . magit-status))
-
-  (use-package forge
-    :after transient
-    :ensure t)
 
   ;; Configure project.el
   (use-package project
@@ -322,29 +319,6 @@ Add :tangle init.el to the src block to enable debug on init.
     :hook
     (python-base-mode . (lambda () (setq apheleia-formatter '(ruff ruff-isort)))))
 
-  ;; Install and configure dape
-  (use-package dape
-    :ensure t
-    :hook
-    ;; Save breakpoints on quit
-    (kill-emacs . dape-breakpoint-save)
-    ;; Load breakpoints on startup
-    (after-init . dape-breakpoint-load)
-    :custom
-    ;; Turn on global bindings for setting breakpoints with mouse
-    (dape-breakpoint-global-mode +1))
-
-  ;; For a more ergonomic Emacs and `dape' experience
-  (use-package repeat
-    :custom
-    (repeat-mode +1))
-
-  ;; Left and right side windows occupy full frame height (dape mode)
-  (use-package emacs
-    :ensure nil
-    :custom
-    (window-sides-vertical t))
-
   ;; Configure vterm
   (use-package vterm
     :ensure t)
@@ -377,6 +351,7 @@ Add :tangle init.el to the src block to enable debug on init.
     							   (shell . t)
     							   (verb . t)
     							   (python . t)))
+    (setq org-startup-with-inline-images t)
     :custom
     (org-confirm-babel-evaluate nil))
 
@@ -465,6 +440,7 @@ Add :tangle init.el to the src block to enable debug on init.
 
   ;; Install and configure verb mode
   (use-package verb
+    :after org
     :ensure t)
 
   (use-package org
@@ -491,8 +467,6 @@ Add :tangle init.el to the src block to enable debug on init.
   (use-package expand-region
     :ensure t
     :bind ("M-+" . er/expand-region))
-
-  (use-package js)
 
   ;; Evil mode and extensions
   (use-package evil
@@ -625,19 +599,19 @@ Add :tangle init.el to the src block to enable debug on init.
       "pf" '(project-find-file :which-key "find file in project")
       "ps" '(sergio/consult-ripgrep :which-key "search in project")))
 
-  (use-package auto-dark
-    :ensure t
-    :config
-    (setq auto-dark-themes '((ef-night) (ef-frost)))
-    (add-hook 'after-make-frame-functions #'my/server-auto-dark)
-    (auto-dark-mode 1))
+  ;; (use-package auto-dark
+  ;;   :ensure t
+  ;;   :config
+  ;;   (setq auto-dark-themes '((ef-night) (ef-frost)))
+  ;;   (add-hook 'after-make-frame-functions #'my/server-auto-dark)
+  ;;   (auto-dark-mode 1))
 
-  (defun my/server-auto-dark (frame)
-    (with-selected-frame frame
-      (when (display-graphic-p)
-        (auto-dark-mode 1)
-        ;; Remove hook so it only runs once
-        (remove-hook 'after-make-frame-functions #'my/server-auto-dark))))
+  ;; (defun my/server-auto-dark (frame)
+  ;;   (with-selected-frame frame
+  ;;     (when (display-graphic-p)
+  ;;       (auto-dark-mode 1)
+  ;;       ;; Remove hook so it only runs once
+  ;;       (remove-hook 'after-make-frame-functions #'my/server-auto-dark))))
 
   (use-package typescript-ts-mode
     :mode "\\.tsx\\'"
@@ -658,6 +632,30 @@ Add :tangle init.el to the src block to enable debug on init.
   		("C-n" . copilot-next-completion)
   		("C-p" . copilot-previous-completion)))
 
+#+end_src
+
+* Set up Eglot with Python and UV
+
+#+begin_src emacs-lisp :tangle init.el
+  (use-package eglot-python-preset
+    :ensure t
+    :after eglot
+    :custom
+    (eglot-python-preset-lsp-server 'basedpyright)
+    :config
+    (eglot-python-preset-setup))
+#+end_src
+
+* Redirect tilde (~) backup files
+#+begin_src emacs-lisp :tangle init.el
+(setq backup-directory-alist `(("." . ,(expand-file-name "backups" user-emacs-directory))))
+#+end_src
+
+* Agent shell
+#+begin_src emacs-lisp :tangle init.el
+  (use-package agent-shell
+    :commands (agent-shell)
+    :ensure t)
 #+end_src
 
 * Auto revert mode
